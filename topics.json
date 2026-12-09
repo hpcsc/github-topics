@@ -1,0 +1,667 @@
+{
+  "version": 1,
+  "owner": "hpcsc",
+  "topics": [
+    "app",
+    "archived",
+    "dotfiles",
+    "homelab",
+    "playground",
+    "reference",
+    "template",
+    "tool"
+  ],
+  "assignments": {
+    "testdatabuilder": [
+      "tool"
+    ],
+    "tutorials": [
+      "reference"
+    ],
+    "dotfiles": [
+      "dotfiles"
+    ],
+    "work-notes": [
+      "reference"
+    ],
+    "edge": [
+      "homelab"
+    ],
+    "stash": [
+      "tool"
+    ],
+    "feature-compose": [
+      "tool"
+    ],
+    "gh-pipeline": [
+      "tool"
+    ],
+    "todogether": [
+      "app"
+    ],
+    "step-diagrams": [
+      "tool"
+    ],
+    "hpcsc.github.io": [
+      "app"
+    ],
+    "clerk": [
+      "tool"
+    ],
+    "emod": [
+      "tool"
+    ],
+    "layer-diagrams": [
+      "tool"
+    ],
+    "claude-plugins": [
+      "tool"
+    ],
+    "gh-environments": [
+      "tool"
+    ],
+    "web-to-md": [
+      "tool"
+    ],
+    "push": [
+      "tool"
+    ],
+    "lending-library": [
+      "reference"
+    ],
+    "svcview": [
+      "tool"
+    ],
+    "repo-templates": [
+      "template"
+    ],
+    "mutants": [
+      "tool"
+    ],
+    "synology-docker": [
+      "homelab"
+    ],
+    "self-service-infra": [
+      "reference"
+    ],
+    "es-postgres": [
+      "reference"
+    ],
+    "es-cross-region": [
+      "reference"
+    ],
+    "vet": [
+      "tool"
+    ],
+    "home-tailscale": [
+      "homelab"
+    ],
+    "strata": [
+      "tool"
+    ],
+    "tmux-arrange": [
+      "tool"
+    ],
+    "registrar": [
+      "app"
+    ],
+    "meridian": [
+      "app"
+    ],
+    "solar": [
+      "app"
+    ],
+    "golintrules": [
+      "tool"
+    ],
+    "inbound-message-storage": [
+      "reference"
+    ],
+    "docket": [
+      "app"
+    ],
+    "snippets": [
+      "reference"
+    ],
+    "marshal": [
+      "app"
+    ],
+    "llm-explain.nvim": [
+      "tool"
+    ],
+    "gloss": [
+      "app"
+    ],
+    "es-command-handler": [
+      "reference"
+    ],
+    "static-sharing": [
+      "app"
+    ],
+    "go-inbox-pattern": [
+      "reference"
+    ],
+    "hallmark": [
+      "app"
+    ],
+    "cadence": [
+      "tool"
+    ],
+    "rekall": [
+      "app"
+    ],
+    "whichtest": [
+      "tool"
+    ],
+    "gradient-flow-theme": [
+      "app"
+    ],
+    "event-driven-examples": [
+      "reference"
+    ],
+    "static-sharing-ex": [
+      "app"
+    ],
+    "streaming-examples": [
+      "reference"
+    ],
+    "vietnamese-lunar-calendar": [
+      "tool"
+    ],
+    "ide-index": [
+      "tool"
+    ],
+    "pg-schema-template": [
+      "template"
+    ],
+    "prompt": [
+      "tool"
+    ],
+    "Trains": [
+      "reference"
+    ],
+    "BowlingKata": [
+      "reference"
+    ],
+    "ActiveDirectoryWebApp": [
+      "reference"
+    ],
+    "dotfiles-windows": [
+      "dotfiles"
+    ],
+    "AttendanceBot": [
+      "reference"
+    ],
+    "backstage-playground": [
+      "playground"
+    ],
+    "SPLVMCS": [
+      "reference"
+    ],
+    "Sharpenter.IAM": [
+      "tool"
+    ],
+    "FluentRepositoryDemo": [
+      "reference"
+    ],
+    "Sharpenter.BootstrapperLoader": [
+      "tool"
+    ],
+    "Copy-GitIgnore": [
+      "tool"
+    ],
+    "BootstrapperLoaderDemo": [
+      "reference"
+    ],
+    "JSFramework": [
+      "reference"
+    ],
+    "RotationManagement": [
+      "reference"
+    ],
+    "gocd": [
+      "playground"
+    ],
+    "go-batching": [
+      "tool"
+    ],
+    "localise-md-images": [
+      "tool"
+    ],
+    "event-subscription": [
+      "reference"
+    ],
+    "cheatsheets": [
+      "reference"
+    ],
+    "gha-monorepo": [
+      "playground"
+    ],
+    "go-worker-pool": [
+      "tool"
+    ],
+    "ast-grep-playground": [
+      "playground"
+    ],
+    "eventsourcingdb-playground": [
+      "reference"
+    ],
+    "es-external-communication": [
+      "reference"
+    ],
+    "go-algorithms": [
+      "reference"
+    ],
+    "go-gossip-playground": [
+      "playground"
+    ],
+    "OreillyNoteToMarkDown": [
+      "tool"
+    ],
+    "networking-lab": [
+      "playground"
+    ],
+    "google-chat-playground": [
+      "playground"
+    ],
+    "go-embed-interning": [
+      "playground"
+    ],
+    "goconstructor": [
+      "tool"
+    ],
+    "buildkite-pipeline-metrics": [
+      "tool"
+    ],
+    "go-test-parallel": [
+      "reference"
+    ],
+    "ini": [
+      "tool"
+    ],
+    "go-logger-context": [
+      "tool"
+    ],
+    "background": [
+      "tool"
+    ],
+    "coauthor": [
+      "tool"
+    ],
+    "linkerd-playground": [
+      "playground"
+    ],
+    "envoy-filter-playground": [
+      "playground"
+    ],
+    "azure-aws-identity": [
+      "reference"
+    ],
+    "kafka-compose": [
+      "playground"
+    ],
+    "artifacthub-compose": [
+      "playground"
+    ],
+    "kubernetes-dynamic-watcher": [
+      "playground"
+    ],
+    "infra-provisioner": [
+      "tool"
+    ],
+    "DeploymentMap": [
+      "tool"
+    ],
+    "batch": [
+      "tool"
+    ],
+    "personal-blog": [
+      "app"
+    ],
+    "coredns-playground": [
+      "playground"
+    ],
+    "asdf-zoxide": [
+      "tool"
+    ],
+    "gmail-downloader": [
+      "tool"
+    ],
+    "chi-api": [
+      "template"
+    ],
+    "asdf-gitui": [
+      "tool"
+    ],
+    "openobserve-playground": [
+      "playground"
+    ],
+    "asdf-plugin-tparse": [
+      "tool"
+    ],
+    "gha-k8s-manifest-diff": [
+      "tool"
+    ],
+    "asdf-plugin-boilerplate": [
+      "template"
+    ],
+    "sql-competing-consumers": [
+      "reference"
+    ],
+    "go-worker-probes": [
+      "reference"
+    ],
+    "kz": [
+      "tool"
+    ],
+    "etcd-playground": [
+      "playground"
+    ],
+    "asdf-plugin-etcd": [
+      "tool"
+    ],
+    "go-leaderelection": [
+      "reference"
+    ],
+    "nginx-playground": [
+      "playground"
+    ],
+    "infra-provisioner-old": [
+      "archived"
+    ],
+    "keychain-parser": [
+      "tool"
+    ],
+    "consul-playground": [
+      "playground"
+    ],
+    "book-stocker": [
+      "reference"
+    ],
+    "asdf-gotestsum": [
+      "tool"
+    ],
+    "vault-secrets-backup": [
+      "tool"
+    ],
+    "aws-profile": [
+      "tool"
+    ],
+    "k8s-component-test": [
+      "reference"
+    ],
+    "terraform-provider-wiremock": [
+      "tool"
+    ],
+    "apps-script": [
+      "tool"
+    ],
+    "zero2prod": [
+      "reference"
+    ],
+    "istio-playground": [
+      "playground"
+    ],
+    "gostatsd-compose": [
+      "playground"
+    ],
+    "dnsmasq-playground": [
+      "playground"
+    ],
+    "multi-components-system": [
+      "playground"
+    ],
+    "alfred-lastpass": [
+      "tool"
+    ],
+    "asdf-earthly": [
+      "tool"
+    ],
+    "vector-playground": [
+      "playground"
+    ],
+    "github-oidc": [
+      "reference"
+    ],
+    "test-atlantis": [
+      "playground"
+    ],
+    "atlantis-playground": [
+      "playground"
+    ],
+    "go-dynamic-yaml": [
+      "playground"
+    ],
+    "go-okta": [
+      "playground"
+    ],
+    "e2e-envtest": [
+      "tool"
+    ],
+    "outside-in-go": [
+      "reference"
+    ],
+    "interface-poc": [
+      "playground"
+    ],
+    "opa-playground": [
+      "playground"
+    ],
+    "vault-fake-aws": [
+      "playground"
+    ],
+    "minikube-spinnaker": [
+      "playground"
+    ],
+    "go-otel-playground": [
+      "playground"
+    ],
+    "vault-minikube": [
+      "playground"
+    ],
+    "batect-playground": [
+      "playground"
+    ],
+    "rabbitmq-playground": [
+      "playground"
+    ],
+    "argocd-playground-manifest": [
+      "playground"
+    ],
+    "argocd-playground": [
+      "playground"
+    ],
+    "go-graceful-shutdown": [
+      "playground"
+    ],
+    "makefile-template": [
+      "template"
+    ],
+    "go-servers": [
+      "playground"
+    ],
+    "gh-repo-analyser": [
+      "playground"
+    ],
+    "github-repository-operator": [
+      "tool"
+    ],
+    "asdf-plugin-template": [
+      "template"
+    ],
+    "spinnaker-kustomize-app": [
+      "playground"
+    ],
+    "asdf-operator-sdk": [
+      "tool"
+    ],
+    "spinnaker-vagrant": [
+      "playground"
+    ],
+    "gocd-operator": [
+      "tool"
+    ],
+    "federated-kubernetes-clusters": [
+      "playground"
+    ],
+    "prometheus-compose": [
+      "playground"
+    ],
+    "lookup": [
+      "tool"
+    ],
+    "ReservationSystem": [
+      "reference"
+    ],
+    "airflow-compose": [
+      "playground"
+    ],
+    "layering-renderer": [
+      "playground"
+    ],
+    "bitbar-composite-plugin": [
+      "tool"
+    ],
+    "grpc-exercises": [
+      "reference"
+    ],
+    "bitbar-covid-status-plugin": [
+      "tool"
+    ],
+    "kubernetes-vagrant": [
+      "playground"
+    ],
+    "bitbar-teamcity-plugin": [
+      "tool"
+    ],
+    "bitbar-sonarqube-plugin": [
+      "tool"
+    ],
+    "nomad-vagrant": [
+      "playground"
+    ],
+    "asdf-syncthing": [
+      "tool"
+    ],
+    "rust-functional-domain-modeling": [
+      "reference"
+    ],
+    "OnlineStore": [
+      "reference"
+    ],
+    "asdf-istio": [
+      "tool"
+    ],
+    "dockerfiles": [
+      "playground"
+    ],
+    "minnaker-vagrant": [
+      "playground"
+    ],
+    "pair-matching-bot": [
+      "app"
+    ],
+    "bookinfo-envoy-config": [
+      "playground"
+    ],
+    "git-co-authored-commit": [
+      "tool"
+    ],
+    "flagger-examples": [
+      "playground"
+    ],
+    "istio-security-envoy-config": [
+      "playground"
+    ],
+    "clair-compose": [
+      "playground"
+    ],
+    "ControllerIntegrationTestsSample": [
+      "reference"
+    ],
+    "IdentityServer": [
+      "reference"
+    ],
+    "sonarqube": [
+      "playground"
+    ],
+    "teamcity": [
+      "playground"
+    ],
+    "registry": [
+      "playground"
+    ],
+    "sample-pipeline": [
+      "reference"
+    ],
+    "gogs": [
+      "playground"
+    ],
+    "sample-pipeline-system-tests": [
+      "reference"
+    ],
+    "sample-pipeline-mobile": [
+      "reference"
+    ],
+    "sample-pipeline-backend": [
+      "reference"
+    ],
+    "bookinfo-istio-config": [
+      "playground"
+    ],
+    "dynamodb-api": [
+      "reference"
+    ],
+    "envoy-compose": [
+      "playground"
+    ],
+    "raws": [
+      "tool"
+    ],
+    "jekyll-material-bliss": [
+      "app"
+    ],
+    "etcd-docker-compose": [
+      "playground"
+    ],
+    "envoy-proxy-demos": [
+      "playground"
+    ],
+    "haproxy-docker-compose": [
+      "playground"
+    ],
+    "shopping-list": [
+      "app"
+    ],
+    "terraform-pipeline-config": [
+      "reference"
+    ],
+    "terraform-pipeline-packer": [
+      "reference"
+    ],
+    "terraform-pipeline": [
+      "reference"
+    ],
+    "win-rider-settings": [
+      "dotfiles"
+    ],
+    "ansible-vars-precedence": [
+      "reference"
+    ],
+    "kubernetes-sample": [
+      "reference"
+    ],
+    "mac-rider-settings": [
+      "dotfiles"
+    ],
+    "shopping-list-bot": [
+      "app"
+    ],
+    "functional-csharp-code": [
+      "reference"
+    ],
+    "OnionArchitecture": [
+      "reference"
+    ]
+  }
+}

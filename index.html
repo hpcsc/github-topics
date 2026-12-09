@@ -1,0 +1,875 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GitHub Topics</title>
+<style>
+  :root {
+    --bg:#0f141b; --bg2:#121922; --panel:#171d27; --panel2:#1a2230; --border:#2a3444; --border2:#364255;
+    --text:#e6edf6; --muted:#9aa7ba; --muted2:#7f8da1;
+    --accent:#6b8cff; --accent2:#8aa3ff; --accentBg:#1d2740; --accentSoft:#223055;
+    --chip:#202a40; --chipText:#b9c8ff; --chipBorder:#34466f;
+    --danger:#f06a7a; --ok:#3ecf8e; --warnBg:#2a2416; --warnBorder:#5a4a22;
+    --drop:#173024; --dropBorder:#2f7a55;
+    --shadow:0 1px 2px rgba(0,0,0,.25), 0 8px 24px rgba(0,0,0,.22);
+    --shadow2:0 10px 28px rgba(0,0,0,.32);
+    --radius:12px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; }
+  body { font:14px/1.45 Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color:var(--text); background:radial-gradient(1200px 500px at 20% -10%, #1a2540 0%, transparent 60%), linear-gradient(180deg,#0f141b 0%, #0d1219 100%); min-height:100vh; }
+  button { border:1px solid var(--border); background:#1a2230; color:var(--text); padding:8px 13px; border-radius:10px; cursor:pointer; font:inherit; font-size:13px; font-weight:500; transition:all .15s ease; box-shadow:0 1px 1px rgba(0,0,0,.2); }
+  button:hover { background:#202a3a; border-color:#3a4860; transform:translateY(-1px); }
+  button:active { transform:translateY(0); }
+  button.primary { background:linear-gradient(180deg,#6f8dff 0%, #5877ef 100%); color:#fff; border-color:#6b8cff; box-shadow:0 4px 14px rgba(91,122,247,.28); }
+  button.primary:hover { filter:brightness(1.06); }
+  button.small { padding:5px 10px; font-size:12px; border-radius:8px; }
+  button.danger { color:#ff8b98; border-color:#5a2d35; background:#24161a; }
+  input[type="text"], select {
+    width:100%; padding:9px 11px; border:1px solid var(--border); border-radius:10px; font:inherit; font-size:13px;
+    background:#121924; color:var(--text); transition:border-color .15s, box-shadow .15s;
+  }
+  input[type="text"]:focus, select:focus { outline:none; border-color:#5f7fe0; box-shadow:0 0 0 3px rgba(107,140,255,.16); }
+  input[type="text"]::placeholder { color:#738099; }
+  select option { background:#171d27; color:var(--text); }
+
+  header {
+    padding:16px 22px; background:rgba(20,26,36,.82); backdrop-filter:saturate(130%) blur(12px);
+    border-bottom:1px solid rgba(52,66,87,.8); display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    position:sticky; top:0; z-index:20;
+  }
+  .brand { display:flex; align-items:center; gap:10px; }
+  .logo {
+    width:32px; height:32px; border-radius:10px; background:linear-gradient(135deg,#6f8dff 0%, #8a6cf5 100%);
+    display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:14px;
+    box-shadow:0 4px 12px rgba(111,141,255,.35);
+  }
+  header h1 { margin:0; font-size:18px; font-weight:700; letter-spacing:-.01em; color:#f2f6fd; }
+  .stats { color:var(--muted); font-size:13px; background:#1a2230; padding:6px 10px; border-radius:999px; border:1px solid #2d384a; }
+  .spacer { flex:1; }
+
+  .layout { display:grid; grid-template-columns: 290px minmax(460px, 1fr) 380px; min-height: calc(100vh - 73px); gap:14px; padding:14px; }
+  .pane {
+    background:var(--panel); overflow:auto; min-height:0; border:1px solid var(--border); border-radius:var(--radius);
+    box-shadow:var(--shadow);
+  }
+  .pane + .pane { border-left:1px solid var(--border); }
+  .pane-header { padding:14px; border-bottom:1px solid #263042; position:sticky; top:0; background:rgba(23,29,39,.95); backdrop-filter:blur(6px); z-index:2; }
+  .pane-title { font-size:12px; font-weight:700; color:#8ea0b8; text-transform:uppercase; letter-spacing:.06em; margin:0 0 10px; display:flex; align-items:center; gap:8px; }
+  .pane-title .count { font-weight:600; color:var(--muted2); text-transform:none; letter-spacing:0; }
+
+  .topic-list { list-style:none; margin:0; padding:10px; }
+  .topic-item {
+    display:flex; align-items:center; gap:8px; padding:9px 10px; border-radius:10px; cursor:pointer; font-size:13px; margin-bottom:4px;
+    border:1px solid transparent; transition:all .12s ease; color:#dbe5f3;
+  }
+  .topic-item:hover { background:#1d2634; border-color:#2d394c; }
+  .topic-item.active { background:var(--accentBg); color:#c9d7ff; font-weight:600; border-color:#3b5290; }
+  .topic-item.drop-target { background:var(--drop); border-color:var(--dropBorder); box-shadow:inset 0 0 0 1px #2f7a55; }
+  .topic-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1; }
+  .topic-count { color:#a5b3c8; font-size:11px; background:#1e2735; padding:2px 8px; border-radius:999px; min-width:26px; text-align:center; border:1px solid #2f3a4d; }
+  .topic-item.active .topic-count { background:#24345a; color:#c9d7ff; border-color:#3f5a98; }
+
+  .row { display:flex; gap:8px; align-items:center; }
+  .mb8 { margin-bottom:8px; }
+  .repo-list { padding:10px; }
+  .repo-card {
+    padding:12px 12px; border:1px solid #2a3446; border-radius:12px; margin-bottom:10px; background:linear-gradient(180deg,#1a2230 0%, #171f2b 100%);
+    cursor:grab; transition:all .15s ease;
+  }
+  .repo-card:hover { border-color:#3e4f69; box-shadow:0 6px 18px rgba(0,0,0,.2); transform:translateY(-1px); }
+  .repo-card.selected { border-color:#5e7fdc; background:#1a2540; box-shadow:0 0 0 2px rgba(107,140,255,.14), 0 8px 20px rgba(0,0,0,.2); }
+  .repo-card.dragging { opacity:.45; transform:scale(.995); }
+  .repo-top { display:flex; align-items:flex-start; gap:10px; }
+  .repo-name { font-weight:650; font-size:14px; letter-spacing:-.01em; }
+  .repo-name a { color:#9bb2ff; text-decoration:none; }
+  .repo-name a:hover { text-decoration:underline; color:#b7c8ff; }
+  .repo-desc { color:var(--muted); font-size:12px; margin-top:3px; line-height:1.45; }
+  .repo-meta { display:flex; gap:6px; align-items:center; margin-top:8px; flex-wrap:wrap; }
+  .badge { display:inline-flex; align-items:center; padding:2px 8px; border-radius:999px; font-size:11px; border:1px solid #344156; color:#aab7ca; background:#1d2635; font-weight:500; }
+  .badge.private { color:#f0c36a; background:#2a2314; border-color:#5c4a1f; }
+  .badge.lang { color:#b4c3d8; background:#1d2736; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; min-height:20px; }
+  .chip { display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:999px; background:var(--chip); color:var(--chipText); font-size:11px; border:1px solid var(--chipBorder); font-weight:500; }
+  .chip button { border:none; background:none; color:inherit; cursor:pointer; padding:0; font-size:12px; line-height:1; opacity:.7; box-shadow:none; transform:none; }
+  .chip button:hover { opacity:1; background:none; transform:none; }
+  .chip.more { background:#1e2735; color:var(--muted); border-color:#344156; }
+
+  .detail { padding:16px; }
+  .detail-empty { color:var(--muted); padding:28px 18px; font-size:13px; line-height:1.6; }
+  .detail h2 { margin:0 0 4px; font-size:20px; letter-spacing:-.02em; }
+  .detail h2 a { color:#9bb2ff; text-decoration:none; }
+  .detail .desc { color:var(--muted); font-size:13px; margin-bottom:12px; line-height:1.5; }
+  .detail .meta { display:flex; gap:6px; margin-bottom:16px; flex-wrap:wrap; }
+  .section-label { font-size:11px; font-weight:700; color:#8ea0b8; text-transform:uppercase; letter-spacing:.06em; margin:16px 0 10px; }
+  .assigned-chips { display:flex; flex-wrap:wrap; gap:6px; min-height:30px; margin-bottom:8px; }
+  .assigned-chips .chip { font-size:12px; padding:5px 10px; }
+  .topic-toggle-list { display:flex; flex-wrap:wrap; gap:8px; }
+  .toggle-pill {
+    padding:7px 12px; border-radius:999px; border:1px solid #344257; background:#182131; font-size:12px; cursor:pointer; color:#aebbd0;
+    font-weight:500; transition:all .12s ease;
+  }
+  .toggle-pill:hover { border-color:#5675cf; color:#e6edf6; background:#1d2940; transform:translateY(-1px); }
+  .toggle-pill.on { background:linear-gradient(180deg,#24345d 0%, #1f2d52 100%); color:#c9d7ff; border-color:#5675cf; font-weight:600; box-shadow:inset 0 0 0 1px rgba(107,140,255,.12); }
+  .hint { font-size:12px; color:var(--muted); margin-top:12px; line-height:1.5; background:#141b27; border:1px solid #2a3548; padding:10px 12px; border-radius:10px; }
+  .notice { padding:10px 12px; background:#162033; border:1px solid #2f4368; border-radius:10px; font-size:12px; color:#b7c8e3; margin:10px 12px 0; line-height:1.5; }
+  .bulk-bar { display:none; gap:8px; align-items:center; padding:10px 12px; background:#241f14; border:1px solid #5a4a22; border-radius:10px; margin:10px 12px 0; font-size:13px; flex-wrap:wrap; }
+  .bulk-bar.show { display:flex; }
+  .small-input { width:180px; padding:7px 9px; font-size:12px; }
+  .drop-hint { font-size:11px; color:#8292a8; padding:0 14px 10px; }
+  .toolbar-row { display:flex; gap:8px; align-items:center; margin-bottom:8px; }
+  .toolbar-row > * { flex:1; }
+  .toolbar-row > .auto { flex:0 0 auto; }
+  .select-all-row { display:flex; align-items:center; gap:8px; padding:8px 14px; font-size:12px; color:var(--muted); border-bottom:1px solid #263042; background:#151c28; }
+  footer { padding:12px 18px; font-size:12px; color:var(--muted); border-top:1px solid #273245; background:rgba(20,26,36,.7); }
+
+  .view-toggle { display:flex; gap:4px; background:#141b27; padding:3px; border-radius:10px; border:1px solid #2d394d; }
+  .view-toggle button { border:none; background:transparent; box-shadow:none; padding:6px 10px; color:var(--muted); }
+  .view-toggle button:hover { transform:none; background:#1d2635; }
+  .view-toggle button.active { background:#24314a; color:#c9d7ff; border:none; font-weight:600; box-shadow:0 1px 2px rgba(0,0,0,.2); }
+  .graph-wrap { padding:12px; overflow:auto; }
+  .graph-note { font-size:12px; color:var(--muted); padding:4px 2px 10px; }
+  .graph-svg { width:100%; min-height:300px; background:linear-gradient(180deg,#141b27 0%, #111824 100%); border:1px solid #2b3648; border-radius:12px; }
+  .graph-legend { display:flex; gap:14px; align-items:center; font-size:12px; color:var(--muted); padding:10px 2px 0; flex-wrap:wrap; }
+  .legend-dot { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:4px; vertical-align:middle; }
+
+  code { background:#1d2736; padding:1px 5px; border-radius:5px; border:1px solid #334156; color:#d4def0; }
+  a { color:#9bb2ff; }
+
+  ::-webkit-scrollbar { width:10px; height:10px; }
+  ::-webkit-scrollbar-track { background:transparent; }
+  ::-webkit-scrollbar-thumb { background:#3a465a; border-radius:999px; border:2px solid transparent; background-clip:padding-box; }
+  ::-webkit-scrollbar-thumb:hover { background:#52627d; border:2px solid transparent; background-clip:padding-box; }
+
+  @media (max-width: 1200px) { .layout { grid-template-columns: 260px 1fr; } .detail-pane { grid-column: 1 / -1; border-left:1px solid var(--border); border-top:none; } }
+  @media (max-width: 800px) { .layout { grid-template-columns: 1fr; padding:10px; } .pane + .pane { border-left:1px solid var(--border); } header { padding:14px; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">GT</div>
+    <h1>GitHub Topics</h1>
+  </div>
+  <span class="stats" id="stats"></span>
+  <span class="spacer"></span>
+  <button id="btnReload">Reload topics.json</button>
+  <button id="btnImport">Import JSON</button>
+  <button id="btnExport" class="primary">Export JSON</button>
+  <input type="file" id="fileInput" accept=".json" style="display:none">
+</header>
+
+<div class="layout">
+  <aside class="pane">
+    <div class="pane-header">
+      <div class="pane-title">Topics <span class="count" id="topicCount"></span></div>
+      <div class="toolbar-row mb8">
+        <input type="text" id="topicSearch" placeholder="Filter topics...">
+      </div>
+      <div class="toolbar-row">
+        <input type="text" id="newTopicName" placeholder="New topic">
+        <button id="btnAddTopic" class="auto">Add</button>
+      </div>
+    </div>
+    <div class="drop-hint">Tip: drag a repo card onto a topic to assign it.</div>
+    <ul class="topic-list" id="topicList"></ul>
+  </aside>
+
+  <section class="pane">
+    <div class="pane-header">
+      <div class="row" style="justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <div class="pane-title" style="margin:0;">Repositories <span class="count" id="repoCount"></span></div>
+        <div class="view-toggle">
+          <button id="btnViewList" class="small active">List</button>
+          <button id="btnViewGraph" class="small">Graph</button>
+        </div>
+      </div>
+      <div class="toolbar-row mb8">
+        <input type="text" id="repoSearch" placeholder="Search name or description...">
+      </div>
+      <div class="toolbar-row">
+        <select id="filterVisibility">
+          <option value="all">All visibility</option>
+          <option value="public">Public</option>
+          <option value="private">Private</option>
+        </select>
+        <select id="filterLang">
+          <option value="__all__">All languages</option>
+        </select>
+        <select id="sortBy">
+          <option value="name">Sort: name</option>
+          <option value="topics">Sort: fewest topics</option>
+          <option value="lang">Sort: language</option>
+        </select>
+      </div>
+    </div>
+    <div class="notice">Source of truth: <code>~/Personal/Code/github-topics/topics.json</code>. Edits auto-save to browser localStorage; use <strong>Export JSON</strong> to save the file, then <code>./scripts/sync.sh --apply</code>.</div>
+    <div class="bulk-bar" id="bulkBar">
+      <span id="bulkCount">0 selected</span>
+      <input type="text" id="bulkTopic" class="small-input" placeholder="topic name" list="topicDatalist">
+      <button class="small" id="btnBulkAdd">Add to selected</button>
+      <button class="small danger" id="btnBulkRemove">Remove from selected</button>
+      <button class="small" id="btnBulkClear">Clear</button>
+    </div>
+    <div id="listControls">
+      <div class="select-all-row">
+        <label><input type="checkbox" id="checkAll"> Select all shown</label>
+        <span class="spacer"></span>
+        <span id="repoStatus"></span>
+      </div>
+      <div class="repo-list" id="repoList"></div>
+    </div>
+    <div id="graphView" class="graph-wrap" style="display:none;">
+      <div class="graph-note" id="graphNote"></div>
+      <svg id="graphSvg" class="graph-svg"></svg>
+      <div class="graph-legend">
+        <span><span class="legend-dot" style="background:#24345d;border:1px solid #5675cf;"></span>topic</span>
+        <span><span class="legend-dot" style="background:#1d2736;border:1px solid #3e4f69;"></span>repo</span>
+        <span><span class="legend-dot" style="background:#1f3a2f;border:1px solid #3f8f6a;"></span>selected</span>
+        <span>Click node to select/filter. Drag a repo node onto a topic node to assign.</span>
+      </div>
+    </div>
+  </section>
+
+  <aside class="pane detail-pane">
+    <div class="pane-header">
+      <div class="pane-title">Repo detail</div>
+    </div>
+    <div id="detailPanel" class="detail-empty">Select a repository to view and edit its topics. You can also drag a repo card onto a topic in the left panel.</div>
+  </aside>
+</div>
+
+<footer>
+  Drag a repo onto a topic to assign. Click a repo to edit its topics in the right panel. Shift-click a topic to filter without losing selection. Export JSON, then run <code>cd ~/Personal/Code/github-topics &amp;&amp; ./scripts/sync.sh --apply</code>.
+</footer>
+<datalist id="topicDatalist"></datalist>
+
+<script>
+const EMBEDDED = {"topics": ["app", "archived", "dotfiles", "homelab", "playground", "reference", "template", "tool"], "repos": [{"name": "testdatabuilder", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/testdatabuilder", "topics": ["tool"]}, {"name": "tutorials", "description": "", "private": false, "fork": false, "lang": "Elixir", "url": "https://github.com/hpcsc/tutorials", "topics": ["reference"]}, {"name": "dotfiles", "description": "my personal dotfiles", "private": false, "fork": false, "lang": "Python", "url": "https://github.com/hpcsc/dotfiles", "topics": ["dotfiles"]}, {"name": "work-notes", "description": "", "private": true, "fork": false, "lang": "HTML", "url": "https://github.com/hpcsc/work-notes", "topics": ["reference"]}, {"name": "edge", "description": "", "private": true, "fork": false, "lang": "Shell", "url": "https://github.com/hpcsc/edge", "topics": ["homelab"]}, {"name": "stash", "description": "", "private": false, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/stash", "topics": ["tool"]}, {"name": "feature-compose", "description": "", "private": false, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/feature-compose", "topics": ["tool"]}, {"name": "gh-pipeline", "description": "", "private": false, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/gh-pipeline", "topics": ["tool"]}, {"name": "todogether", "description": "", "private": true, "fork": false, "lang": "Elixir", "url": "https://github.com/hpcsc/todogether", "topics": ["app"]}, {"name": "step-diagrams", "description": "", "private": false, "fork": false, "lang": "JavaScript", "url": "https://github.com/hpcsc/step-diagrams", "topics": ["tool"]}, {"name": "hpcsc.github.io", "description": "", "private": false, "fork": false, "lang": "CSS", "url": "https://github.com/hpcsc/hpcsc.github.io", "topics": ["app"]}, {"name": "clerk", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/clerk", "topics": ["tool"]}, {"name": "emod", "description": "", "private": false, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/emod", "topics": ["tool"]}, {"name": "layer-diagrams", "description": "", "private": false, "fork": false, "lang": "JavaScript", "url": "https://github.com/hpcsc/layer-diagrams", "topics": ["tool"]}, {"name": "claude-plugins", "description": "", "private": false, "fork": false, "lang": "", "url": "https://github.com/hpcsc/claude-plugins", "topics": ["tool"]}, {"name": "gh-environments", "description": "", "private": true, "fork": false, "lang": "HCL", "url": "https://github.com/hpcsc/gh-environments", "topics": ["tool"]}, {"name": "web-to-md", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/web-to-md", "topics": ["tool"]}, {"name": "push", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/push", "topics": ["tool"]}, {"name": "lending-library", "description": "", "private": true, "fork": false, "lang": "Elixir", "url": "https://github.com/hpcsc/lending-library", "topics": ["reference"]}, {"name": "svcview", "description": "", "private": false, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/svcview", "topics": ["tool"]}, {"name": "repo-templates", "description": "", "private": false, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/repo-templates", "topics": ["template"]}, {"name": "mutants", "description": "", "private": false, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/mutants", "topics": ["tool"]}, {"name": "synology-docker", "description": "", "private": false, "fork": false, "lang": "Python", "url": "https://github.com/hpcsc/synology-docker", "topics": ["homelab"]}, {"name": "self-service-infra", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/self-service-infra", "topics": ["reference"]}, {"name": "es-postgres", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/es-postgres", "topics": ["reference"]}, {"name": "es-cross-region", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/es-cross-region", "topics": ["reference"]}, {"name": "vet", "description": "", "private": false, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/vet", "topics": ["tool"]}, {"name": "home-tailscale", "description": "", "private": true, "fork": false, "lang": "Shell", "url": "https://github.com/hpcsc/home-tailscale", "topics": ["homelab"]}, {"name": "strata", "description": "", "private": false, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/strata", "topics": ["tool"]}, {"name": "tmux-arrange", "description": "", "private": false, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/tmux-arrange", "topics": ["tool"]}, {"name": "registrar", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/registrar", "topics": ["app"]}, {"name": "meridian", "description": "", "private": true, "fork": false, "lang": "NSIS", "url": "https://github.com/hpcsc/meridian", "topics": ["app"]}, {"name": "solar", "description": "", "private": false, "fork": false, "lang": "HTML", "url": "https://github.com/hpcsc/solar", "topics": ["app"]}, {"name": "golintrules", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/golintrules", "topics": ["tool"]}, {"name": "inbound-message-storage", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/inbound-message-storage", "topics": ["reference"]}, {"name": "docket", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/docket", "topics": ["app"]}, {"name": "snippets", "description": "", "private": false, "fork": false, "lang": "Shell", "url": "https://github.com/hpcsc/snippets", "topics": ["reference"]}, {"name": "marshal", "description": "", "private": true, "fork": false, "lang": "Elixir", "url": "https://github.com/hpcsc/marshal", "topics": ["app"]}, {"name": "llm-explain.nvim", "description": "", "private": true, "fork": false, "lang": "Lua", "url": "https://github.com/hpcsc/llm-explain.nvim", "topics": ["tool"]}, {"name": "gloss", "description": "", "private": true, "fork": false, "lang": "", "url": "https://github.com/hpcsc/gloss", "topics": ["app"]}, {"name": "es-command-handler", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/es-command-handler", "topics": ["reference"]}, {"name": "static-sharing", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/static-sharing", "topics": ["app"]}, {"name": "go-inbox-pattern", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/go-inbox-pattern", "topics": ["reference"]}, {"name": "hallmark", "description": "", "private": true, "fork": false, "lang": "Elixir", "url": "https://github.com/hpcsc/hallmark", "topics": ["app"]}, {"name": "cadence", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/cadence", "topics": ["tool"]}, {"name": "rekall", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/rekall", "topics": ["app"]}, {"name": "whichtest", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/whichtest", "topics": ["tool"]}, {"name": "gradient-flow-theme", "description": "", "private": false, "fork": false, "lang": "HTML", "url": "https://github.com/hpcsc/gradient-flow-theme", "topics": ["app"]}, {"name": "event-driven-examples", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/event-driven-examples", "topics": ["reference"]}, {"name": "static-sharing-ex", "description": "", "private": true, "fork": false, "lang": "Elixir", "url": "https://github.com/hpcsc/static-sharing-ex", "topics": ["app"]}, {"name": "streaming-examples", "description": "", "private": true, "fork": false, "lang": "HTML", "url": "https://github.com/hpcsc/streaming-examples", "topics": ["reference"]}, {"name": "vietnamese-lunar-calendar", "description": "", "private": false, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/vietnamese-lunar-calendar", "topics": ["tool"]}, {"name": "ide-index", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/ide-index", "topics": ["tool"]}, {"name": "pg-schema-template", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/pg-schema-template", "topics": ["template"]}, {"name": "prompt", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/prompt", "topics": ["tool"]}, {"name": "Trains", "description": "", "private": true, "fork": false, "lang": "C#", "url": "https://github.com/hpcsc/Trains", "topics": ["reference"]}, {"name": "BowlingKata", "description": "", "private": false, "fork": false, "lang": "Scala", "url": "https://github.com/hpcsc/BowlingKata", "topics": ["reference"]}, {"name": "ActiveDirectoryWebApp", "description": "Test different Active Directory authentication options", "private": false, "fork": false, "lang": "C#", "url": "https://github.com/hpcsc/ActiveDirectoryWebApp", "topics": ["reference"]}, {"name": "dotfiles-windows", "description": "", "private": false, "fork": false, "lang": "Vim Script", "url": "https://github.com/hpcsc/dotfiles-windows", "topics": ["dotfiles"]}, {"name": "AttendanceBot", "description": "", "private": false, "fork": false, "lang": "C#", "url": "https://github.com/hpcsc/AttendanceBot", "topics": ["reference"]}, {"name": "backstage-playground", "description": "", "private": true, "fork": false, "lang": "TypeScript", "url": "https://github.com/hpcsc/backstage-playground", "topics": ["playground"]}, {"name": "SPLVMCS", "description": "", "private": true, "fork": false, "lang": "Java", "url": "https://github.com/hpcsc/SPLVMCS", "topics": ["reference"]}, {"name": "Sharpenter.IAM", "description": "", "private": false, "fork": false, "lang": "C#", "url": "https://github.com/hpcsc/Sharpenter.IAM", "topics": ["tool"]}, {"name": "FluentRepositoryDemo", "description": "", "private": false, "fork": false, "lang": "C#", "url": "https://github.com/hpcsc/FluentRepositoryDemo", "topics": ["reference"]}, {"name": "Sharpenter.BootstrapperLoader", "description": "A simple library to load and execute bootstrapper classes in referenced dlls by convention", "private": false, "fork": false, "lang": "C#", "url": "https://github.com/hpcsc/Sharpenter.BootstrapperLoader", "topics": ["tool"]}, {"name": "Copy-GitIgnore", "description": "", "private": false, "fork": false, "lang": "PowerShell", "url": "https://github.com/hpcsc/Copy-GitIgnore", "topics": ["tool"]}, {"name": "BootstrapperLoaderDemo", "description": "Demo application for Sharpenter.BootstrapperLoader library", "private": false, "fork": false, "lang": "C#", "url": "https://github.com/hpcsc/BootstrapperLoaderDemo", "topics": ["reference"]}, {"name": "JSFramework", "description": "", "private": true, "fork": false, "lang": "JavaScript", "url": "https://github.com/hpcsc/JSFramework", "topics": ["reference"]}, {"name": "RotationManagement", "description": "", "private": true, "fork": false, "lang": "JavaScript", "url": "https://github.com/hpcsc/RotationManagement", "topics": ["reference"]}, {"name": "gocd", "description": "", "private": false, "fork": false, "lang": "", "url": "https://github.com/hpcsc/gocd", "topics": ["playground"]}, {"name": "go-batching", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/go-batching", "topics": ["tool"]}, {"name": "localise-md-images", "description": "", "private": true, "fork": false, "lang": "Rust", "url": "https://github.com/hpcsc/localise-md-images", "topics": ["tool"]}, {"name": "event-subscription", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/event-subscription", "topics": ["reference"]}, {"name": "cheatsheets", "description": "", "private": false, "fork": false, "lang": "", "url": "https://github.com/hpcsc/cheatsheets", "topics": ["reference"]}, {"name": "gha-monorepo", "description": "", "private": true, "fork": false, "lang": "CUE", "url": "https://github.com/hpcsc/gha-monorepo", "topics": ["playground"]}, {"name": "go-worker-pool", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/go-worker-pool", "topics": ["tool"]}, {"name": "ast-grep-playground", "description": "", "private": true, "fork": false, "lang": "Shell", "url": "https://github.com/hpcsc/ast-grep-playground", "topics": ["playground"]}, {"name": "eventsourcingdb-playground", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/eventsourcingdb-playground", "topics": ["reference"]}, {"name": "es-external-communication", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/es-external-communication", "topics": ["reference"]}, {"name": "go-algorithms", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/go-algorithms", "topics": ["reference"]}, {"name": "go-gossip-playground", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/go-gossip-playground", "topics": ["playground"]}, {"name": "OreillyNoteToMarkDown", "description": "", "private": true, "fork": false, "lang": "F#", "url": "https://github.com/hpcsc/OreillyNoteToMarkDown", "topics": ["tool"]}, {"name": "networking-lab", "description": "", "private": true, "fork": false, "lang": "Shell", "url": "https://github.com/hpcsc/networking-lab", "topics": ["playground"]}, {"name": "google-chat-playground", "description": "", "private": true, "fork": false, "lang": "Python", "url": "https://github.com/hpcsc/google-chat-playground", "topics": ["playground"]}, {"name": "go-embed-interning", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/go-embed-interning", "topics": ["playground"]}, {"name": "goconstructor", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/goconstructor", "topics": ["tool"]}, {"name": "buildkite-pipeline-metrics", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/buildkite-pipeline-metrics", "topics": ["tool"]}, {"name": "go-test-parallel", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/go-test-parallel", "topics": ["reference"]}, {"name": "ini", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/ini", "topics": ["tool"]}, {"name": "go-logger-context", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/go-logger-context", "topics": ["tool"]}, {"name": "background", "description": "", "private": false, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/background", "topics": ["tool"]}, {"name": "coauthor", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/coauthor", "topics": ["tool"]}, {"name": "linkerd-playground", "description": "", "private": true, "fork": false, "lang": "Shell", "url": "https://github.com/hpcsc/linkerd-playground", "topics": ["playground"]}, {"name": "envoy-filter-playground", "description": "", "private": true, "fork": false, "lang": "Shell", "url": "https://github.com/hpcsc/envoy-filter-playground", "topics": ["playground"]}, {"name": "azure-aws-identity", "description": "", "private": false, "fork": false, "lang": "HCL", "url": "https://github.com/hpcsc/azure-aws-identity", "topics": ["reference"]}, {"name": "kafka-compose", "description": "A sample docker-compose to start a Kafka cluster with 3 brokers", "private": false, "fork": false, "lang": "", "url": "https://github.com/hpcsc/kafka-compose", "topics": ["playground"]}, {"name": "artifacthub-compose", "description": "", "private": false, "fork": false, "lang": "Dockerfile", "url": "https://github.com/hpcsc/artifacthub-compose", "topics": ["playground"]}, {"name": "kubernetes-dynamic-watcher", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/kubernetes-dynamic-watcher", "topics": ["playground"]}, {"name": "infra-provisioner", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/infra-provisioner", "topics": ["tool"]}, {"name": "DeploymentMap", "description": "", "private": true, "fork": false, "lang": "F#", "url": "https://github.com/hpcsc/DeploymentMap", "topics": ["tool"]}, {"name": "batch", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/batch", "topics": ["tool"]}, {"name": "personal-blog", "description": "", "private": false, "fork": false, "lang": "CSS", "url": "https://github.com/hpcsc/personal-blog", "topics": ["app"]}, {"name": "coredns-playground", "description": "", "private": true, "fork": false, "lang": "Shell", "url": "https://github.com/hpcsc/coredns-playground", "topics": ["playground"]}, {"name": "asdf-zoxide", "description": "", "private": false, "fork": false, "lang": "Shell", "url": "https://github.com/hpcsc/asdf-zoxide", "topics": ["tool"]}, {"name": "gmail-downloader", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/gmail-downloader", "topics": ["tool"]}, {"name": "chi-api", "description": "", "private": false, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/chi-api", "topics": ["template"]}, {"name": "asdf-gitui", "description": "", "private": false, "fork": false, "lang": "Shell", "url": "https://github.com/hpcsc/asdf-gitui", "topics": ["tool"]}, {"name": "openobserve-playground", "description": "", "private": true, "fork": false, "lang": "", "url": "https://github.com/hpcsc/openobserve-playground", "topics": ["playground"]}, {"name": "asdf-plugin-tparse", "description": "", "private": false, "fork": false, "lang": "Shell", "url": "https://github.com/hpcsc/asdf-plugin-tparse", "topics": ["tool"]}, {"name": "gha-k8s-manifest-diff", "description": "", "private": true, "fork": false, "lang": "Shell", "url": "https://github.com/hpcsc/gha-k8s-manifest-diff", "topics": ["tool"]}, {"name": "asdf-plugin-boilerplate", "description": "", "private": false, "fork": false, "lang": "Shell", "url": "https://github.com/hpcsc/asdf-plugin-boilerplate", "topics": ["template"]}, {"name": "sql-competing-consumers", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/sql-competing-consumers", "topics": ["reference"]}, {"name": "go-worker-probes", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/go-worker-probes", "topics": ["reference"]}, {"name": "kz", "description": "", "private": false, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/kz", "topics": ["tool"]}, {"name": "etcd-playground", "description": "", "private": true, "fork": false, "lang": "", "url": "https://github.com/hpcsc/etcd-playground", "topics": ["playground"]}, {"name": "asdf-plugin-etcd", "description": "", "private": false, "fork": false, "lang": "Shell", "url": "https://github.com/hpcsc/asdf-plugin-etcd", "topics": ["tool"]}, {"name": "go-leaderelection", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/go-leaderelection", "topics": ["reference"]}, {"name": "nginx-playground", "description": "", "private": true, "fork": false, "lang": "Batchfile", "url": "https://github.com/hpcsc/nginx-playground", "topics": ["playground"]}, {"name": "infra-provisioner-old", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/infra-provisioner-old", "topics": ["archived"]}, {"name": "keychain-parser", "description": "", "private": false, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/keychain-parser", "topics": ["tool"]}, {"name": "consul-playground", "description": "", "private": false, "fork": false, "lang": "HCL", "url": "https://github.com/hpcsc/consul-playground", "topics": ["playground"]}, {"name": "book-stocker", "description": "", "private": false, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/book-stocker", "topics": ["reference"]}, {"name": "asdf-gotestsum", "description": "", "private": false, "fork": false, "lang": "Shell", "url": "https://github.com/hpcsc/asdf-gotestsum", "topics": ["tool"]}, {"name": "vault-secrets-backup", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/vault-secrets-backup", "topics": ["tool"]}, {"name": "aws-profile", "description": "simple tool to help switching among AWS profiles more easily", "private": false, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/aws-profile", "topics": ["tool"]}, {"name": "k8s-component-test", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/k8s-component-test", "topics": ["reference"]}, {"name": "terraform-provider-wiremock", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/terraform-provider-wiremock", "topics": ["tool"]}, {"name": "apps-script", "description": "", "private": true, "fork": false, "lang": "Shell", "url": "https://github.com/hpcsc/apps-script", "topics": ["tool"]}, {"name": "zero2prod", "description": "", "private": true, "fork": false, "lang": "Rust", "url": "https://github.com/hpcsc/zero2prod", "topics": ["reference"]}, {"name": "istio-playground", "description": "", "private": true, "fork": false, "lang": "Shell", "url": "https://github.com/hpcsc/istio-playground", "topics": ["playground"]}, {"name": "gostatsd-compose", "description": "", "private": true, "fork": false, "lang": "Shell", "url": "https://github.com/hpcsc/gostatsd-compose", "topics": ["playground"]}, {"name": "dnsmasq-playground", "description": "", "private": true, "fork": false, "lang": "Batchfile", "url": "https://github.com/hpcsc/dnsmasq-playground", "topics": ["playground"]}, {"name": "multi-components-system", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/multi-components-system", "topics": ["playground"]}, {"name": "alfred-lastpass", "description": "", "private": true, "fork": false, "lang": "Shell", "url": "https://github.com/hpcsc/alfred-lastpass", "topics": ["tool"]}, {"name": "asdf-earthly", "description": "", "private": false, "fork": false, "lang": "Shell", "url": "https://github.com/hpcsc/asdf-earthly", "topics": ["tool"]}, {"name": "vector-playground", "description": "", "private": false, "fork": false, "lang": "Batchfile", "url": "https://github.com/hpcsc/vector-playground", "topics": ["playground"]}, {"name": "github-oidc", "description": "", "private": true, "fork": false, "lang": "HCL", "url": "https://github.com/hpcsc/github-oidc", "topics": ["reference"]}, {"name": "test-atlantis", "description": "", "private": true, "fork": false, "lang": "HCL", "url": "https://github.com/hpcsc/test-atlantis", "topics": ["playground"]}, {"name": "atlantis-playground", "description": "", "private": true, "fork": false, "lang": "Batchfile", "url": "https://github.com/hpcsc/atlantis-playground", "topics": ["playground"]}, {"name": "go-dynamic-yaml", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/go-dynamic-yaml", "topics": ["playground"]}, {"name": "go-okta", "description": "", "private": true, "fork": false, "lang": "Batchfile", "url": "https://github.com/hpcsc/go-okta", "topics": ["playground"]}, {"name": "e2e-envtest", "description": "", "private": false, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/e2e-envtest", "topics": ["tool"]}, {"name": "outside-in-go", "description": "", "private": false, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/outside-in-go", "topics": ["reference"]}, {"name": "interface-poc", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/interface-poc", "topics": ["playground"]}, {"name": "opa-playground", "description": "", "private": false, "fork": false, "lang": "Batchfile", "url": "https://github.com/hpcsc/opa-playground", "topics": ["playground"]}, {"name": "vault-fake-aws", "description": "", "private": false, "fork": false, "lang": "Batchfile", "url": "https://github.com/hpcsc/vault-fake-aws", "topics": ["playground"]}, {"name": "minikube-spinnaker", "description": "", "private": false, "fork": false, "lang": "Shell", "url": "https://github.com/hpcsc/minikube-spinnaker", "topics": ["playground"]}, {"name": "go-otel-playground", "description": "", "private": false, "fork": false, "lang": "Batchfile", "url": "https://github.com/hpcsc/go-otel-playground", "topics": ["playground"]}, {"name": "vault-minikube", "description": "", "private": false, "fork": false, "lang": "HCL", "url": "https://github.com/hpcsc/vault-minikube", "topics": ["playground"]}, {"name": "batect-playground", "description": "", "private": false, "fork": false, "lang": "Batchfile", "url": "https://github.com/hpcsc/batect-playground", "topics": ["playground"]}, {"name": "rabbitmq-playground", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/rabbitmq-playground", "topics": ["playground"]}, {"name": "argocd-playground-manifest", "description": "", "private": false, "fork": false, "lang": "Makefile", "url": "https://github.com/hpcsc/argocd-playground-manifest", "topics": ["playground"]}, {"name": "argocd-playground", "description": "", "private": false, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/argocd-playground", "topics": ["playground"]}, {"name": "go-graceful-shutdown", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/go-graceful-shutdown", "topics": ["playground"]}, {"name": "makefile-template", "description": "", "private": false, "fork": false, "lang": "Makefile", "url": "https://github.com/hpcsc/makefile-template", "topics": ["template"]}, {"name": "go-servers", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/go-servers", "topics": ["playground"]}, {"name": "gh-repo-analyser", "description": "", "private": true, "fork": false, "lang": "Batchfile", "url": "https://github.com/hpcsc/gh-repo-analyser", "topics": ["playground"]}, {"name": "github-repository-operator", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/github-repository-operator", "topics": ["tool"]}, {"name": "asdf-plugin-template", "description": "", "private": false, "fork": false, "lang": "Shell", "url": "https://github.com/hpcsc/asdf-plugin-template", "topics": ["template"]}, {"name": "spinnaker-kustomize-app", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/spinnaker-kustomize-app", "topics": ["playground"]}, {"name": "asdf-operator-sdk", "description": "", "private": false, "fork": false, "lang": "Shell", "url": "https://github.com/hpcsc/asdf-operator-sdk", "topics": ["tool"]}, {"name": "spinnaker-vagrant", "description": "", "private": false, "fork": false, "lang": "Shell", "url": "https://github.com/hpcsc/spinnaker-vagrant", "topics": ["playground"]}, {"name": "gocd-operator", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/gocd-operator", "topics": ["tool"]}, {"name": "federated-kubernetes-clusters", "description": "", "private": true, "fork": false, "lang": "Shell", "url": "https://github.com/hpcsc/federated-kubernetes-clusters", "topics": ["playground"]}, {"name": "prometheus-compose", "description": "", "private": true, "fork": false, "lang": "Shell", "url": "https://github.com/hpcsc/prometheus-compose", "topics": ["playground"]}, {"name": "lookup", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/lookup", "topics": ["tool"]}, {"name": "ReservationSystem", "description": "", "private": false, "fork": false, "lang": "C#", "url": "https://github.com/hpcsc/ReservationSystem", "topics": ["reference"]}, {"name": "airflow-compose", "description": "", "private": false, "fork": false, "lang": "Python", "url": "https://github.com/hpcsc/airflow-compose", "topics": ["playground"]}, {"name": "layering-renderer", "description": "", "private": true, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/layering-renderer", "topics": ["playground"]}, {"name": "bitbar-composite-plugin", "description": "", "private": false, "fork": false, "lang": "Rust", "url": "https://github.com/hpcsc/bitbar-composite-plugin", "topics": ["tool"]}, {"name": "grpc-exercises", "description": "", "private": false, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/grpc-exercises", "topics": ["reference"]}, {"name": "bitbar-covid-status-plugin", "description": "", "private": false, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/bitbar-covid-status-plugin", "topics": ["tool"]}, {"name": "kubernetes-vagrant", "description": "", "private": false, "fork": false, "lang": "Shell", "url": "https://github.com/hpcsc/kubernetes-vagrant", "topics": ["playground"]}, {"name": "bitbar-teamcity-plugin", "description": "A plugin for BitBar to display build status of a TeamCity project", "private": false, "fork": false, "lang": "Shell", "url": "https://github.com/hpcsc/bitbar-teamcity-plugin", "topics": ["tool"]}, {"name": "bitbar-sonarqube-plugin", "description": "", "private": false, "fork": false, "lang": "Shell", "url": "https://github.com/hpcsc/bitbar-sonarqube-plugin", "topics": ["tool"]}, {"name": "nomad-vagrant", "description": "vagrant project to setup test nomad cluster", "private": false, "fork": false, "lang": "Shell", "url": "https://github.com/hpcsc/nomad-vagrant", "topics": ["playground"]}, {"name": "asdf-syncthing", "description": "asdf plugin to install and manage syncthing", "private": false, "fork": false, "lang": "Shell", "url": "https://github.com/hpcsc/asdf-syncthing", "topics": ["tool"]}, {"name": "rust-functional-domain-modeling", "description": "", "private": true, "fork": false, "lang": "Rust", "url": "https://github.com/hpcsc/rust-functional-domain-modeling", "topics": ["reference"]}, {"name": "OnlineStore", "description": "", "private": true, "fork": false, "lang": "JavaScript", "url": "https://github.com/hpcsc/OnlineStore", "topics": ["reference"]}, {"name": "asdf-istio", "description": "plugin for https://github.com/asdf-vm/asdf to manage Istio installation files", "private": false, "fork": false, "lang": "Shell", "url": "https://github.com/hpcsc/asdf-istio", "topics": ["tool"]}, {"name": "dockerfiles", "description": "", "private": false, "fork": false, "lang": "Dockerfile", "url": "https://github.com/hpcsc/dockerfiles", "topics": ["playground"]}, {"name": "minnaker-vagrant", "description": "", "private": true, "fork": false, "lang": "Shell", "url": "https://github.com/hpcsc/minnaker-vagrant", "topics": ["playground"]}, {"name": "pair-matching-bot", "description": "", "private": false, "fork": false, "lang": "Rust", "url": "https://github.com/hpcsc/pair-matching-bot", "topics": ["app"]}, {"name": "bookinfo-envoy-config", "description": "", "private": false, "fork": false, "lang": "Shell", "url": "https://github.com/hpcsc/bookinfo-envoy-config", "topics": ["playground"]}, {"name": "git-co-authored-commit", "description": "", "private": false, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/git-co-authored-commit", "topics": ["tool"]}, {"name": "flagger-examples", "description": "", "private": true, "fork": false, "lang": "Shell", "url": "https://github.com/hpcsc/flagger-examples", "topics": ["playground"]}, {"name": "istio-security-envoy-config", "description": "", "private": false, "fork": false, "lang": "Shell", "url": "https://github.com/hpcsc/istio-security-envoy-config", "topics": ["playground"]}, {"name": "clair-compose", "description": "", "private": false, "fork": false, "lang": "Shell", "url": "https://github.com/hpcsc/clair-compose", "topics": ["playground"]}, {"name": "ControllerIntegrationTestsSample", "description": "", "private": true, "fork": false, "lang": "C#", "url": "https://github.com/hpcsc/ControllerIntegrationTestsSample", "topics": ["reference"]}, {"name": "IdentityServer", "description": "", "private": false, "fork": false, "lang": "C#", "url": "https://github.com/hpcsc/IdentityServer", "topics": ["reference"]}, {"name": "sonarqube", "description": "", "private": false, "fork": false, "lang": "Dockerfile", "url": "https://github.com/hpcsc/sonarqube", "topics": ["playground"]}, {"name": "teamcity", "description": "", "private": false, "fork": false, "lang": "Kotlin", "url": "https://github.com/hpcsc/teamcity", "topics": ["playground"]}, {"name": "registry", "description": "", "private": false, "fork": false, "lang": "", "url": "https://github.com/hpcsc/registry", "topics": ["playground"]}, {"name": "sample-pipeline", "description": "", "private": false, "fork": false, "lang": "Shell", "url": "https://github.com/hpcsc/sample-pipeline", "topics": ["reference"]}, {"name": "gogs", "description": "", "private": false, "fork": false, "lang": "Shell", "url": "https://github.com/hpcsc/gogs", "topics": ["playground"]}, {"name": "sample-pipeline-system-tests", "description": "", "private": false, "fork": false, "lang": "Shell", "url": "https://github.com/hpcsc/sample-pipeline-system-tests", "topics": ["reference"]}, {"name": "sample-pipeline-mobile", "description": "", "private": false, "fork": false, "lang": "Shell", "url": "https://github.com/hpcsc/sample-pipeline-mobile", "topics": ["reference"]}, {"name": "sample-pipeline-backend", "description": "", "private": false, "fork": false, "lang": "Shell", "url": "https://github.com/hpcsc/sample-pipeline-backend", "topics": ["reference"]}, {"name": "bookinfo-istio-config", "description": "", "private": false, "fork": false, "lang": "Shell", "url": "https://github.com/hpcsc/bookinfo-istio-config", "topics": ["playground"]}, {"name": "dynamodb-api", "description": "", "private": false, "fork": false, "lang": "C#", "url": "https://github.com/hpcsc/dynamodb-api", "topics": ["reference"]}, {"name": "envoy-compose", "description": "", "private": false, "fork": false, "lang": "", "url": "https://github.com/hpcsc/envoy-compose", "topics": ["playground"]}, {"name": "raws", "description": "Re-implementation of aws-profile in Rust", "private": false, "fork": false, "lang": "Rust", "url": "https://github.com/hpcsc/raws", "topics": ["tool"]}, {"name": "jekyll-material-bliss", "description": "", "private": false, "fork": false, "lang": "CSS", "url": "https://github.com/hpcsc/jekyll-material-bliss", "topics": ["app"]}, {"name": "etcd-docker-compose", "description": "", "private": true, "fork": false, "lang": "", "url": "https://github.com/hpcsc/etcd-docker-compose", "topics": ["playground"]}, {"name": "envoy-proxy-demos", "description": "Set of Envoy Proxy feature demos", "private": false, "fork": true, "lang": "Python", "url": "https://github.com/hpcsc/envoy-proxy-demos", "topics": ["playground"]}, {"name": "haproxy-docker-compose", "description": "", "private": true, "fork": false, "lang": "HTML", "url": "https://github.com/hpcsc/haproxy-docker-compose", "topics": ["playground"]}, {"name": "shopping-list", "description": "", "private": false, "fork": false, "lang": "C#", "url": "https://github.com/hpcsc/shopping-list", "topics": ["app"]}, {"name": "terraform-pipeline-config", "description": "", "private": false, "fork": false, "lang": "Shell", "url": "https://github.com/hpcsc/terraform-pipeline-config", "topics": ["reference"]}, {"name": "terraform-pipeline-packer", "description": "", "private": false, "fork": false, "lang": "HTML", "url": "https://github.com/hpcsc/terraform-pipeline-packer", "topics": ["reference"]}, {"name": "terraform-pipeline", "description": "", "private": false, "fork": false, "lang": "HCL", "url": "https://github.com/hpcsc/terraform-pipeline", "topics": ["reference"]}, {"name": "win-rider-settings", "description": "Jetbrains Rider (Windows) Settings Backup", "private": false, "fork": false, "lang": "", "url": "https://github.com/hpcsc/win-rider-settings", "topics": ["dotfiles"]}, {"name": "ansible-vars-precedence", "description": "", "private": false, "fork": false, "lang": "", "url": "https://github.com/hpcsc/ansible-vars-precedence", "topics": ["reference"]}, {"name": "kubernetes-sample", "description": "", "private": false, "fork": false, "lang": "", "url": "https://github.com/hpcsc/kubernetes-sample", "topics": ["reference"]}, {"name": "mac-rider-settings", "description": "Jetbrains Rider (Mac) Settings backup", "private": false, "fork": false, "lang": "", "url": "https://github.com/hpcsc/mac-rider-settings", "topics": ["dotfiles"]}, {"name": "shopping-list-bot", "description": "", "private": false, "fork": false, "lang": "Go", "url": "https://github.com/hpcsc/shopping-list-bot", "topics": ["app"]}, {"name": "functional-csharp-code", "description": "Code samples for Functional Programming in C#", "private": false, "fork": true, "lang": "C#", "url": "https://github.com/hpcsc/functional-csharp-code", "topics": ["reference"]}, {"name": "OnionArchitecture", "description": "A reference architecture sample, with flexible authorization structure", "private": false, "fork": false, "lang": "JavaScript", "url": "https://github.com/hpcsc/OnionArchitecture", "topics": ["reference"]}]};
+const STORAGE_KEY = 'github-topics-state-v1';
+
+async function tryLoadFromRepoFile() {
+  try {
+    const res = await fetch('./topics.json', { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    if (data && data.assignments && typeof data.assignments === 'object') return data;
+  } catch (e) {}
+  return null;
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const s = JSON.parse(raw);
+      if (s && s.version === 1 && s.assignments && s.topics) return s;
+    }
+  } catch (e) {}
+  const assignments = {};
+  for (const r of EMBEDDED.repos) assignments[r.name] = [...(r.topics || [])];
+  return { version: 1, owner: 'hpcsc', topics: [...EMBEDDED.topics], assignments };
+}
+
+let state = loadState();
+for (const r of EMBEDDED.repos) {
+  if (!state.assignments[r.name]) state.assignments[r.name] = [...(r.topics || [])];
+}
+function normalizeTopics() {
+  const set = new Set(state.topics || []);
+  for (const ts of Object.values(state.assignments)) for (const t of ts) set.add(t);
+  state.topics = [...set].sort();
+}
+normalizeTopics();
+
+const repoMeta = {};
+for (const r of EMBEDDED.repos) repoMeta[r.name] = r;
+const repoNames = EMBEDDED.repos.map(r => r.name);
+
+let selectedTopicFilter = '__all__';
+let selectedRepo = null;
+let selectedRepos = new Set();
+let detailTopicQuery = '';
+let viewMode = 'list';
+
+function saveState() {
+  normalizeTopics();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  render();
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function topicCounts() {
+  const counts = {};
+  for (const t of state.topics) counts[t] = 0;
+  for (const name of repoNames) {
+    for (const t of (state.assignments[name] || [])) counts[t] = (counts[t] || 0) + 1;
+  }
+  return counts;
+}
+
+function getFilteredRepos() {
+  const q = document.getElementById('repoSearch').value.toLowerCase().trim();
+  const vis = document.getElementById('filterVisibility').value;
+  const lang = document.getElementById('filterLang').value;
+  const sort = document.getElementById('sortBy').value;
+  const topicFilter = selectedTopicFilter;
+  let list = EMBEDDED.repos.filter(r => {
+    if (q) {
+      const hay = (r.name + ' ' + (r.description||'')).toLowerCase();
+      if (hay.indexOf(q) === -1) return false;
+    }
+    if (vis === 'public' && r.private) return false;
+    if (vis === 'private' && !r.private) return false;
+    if (lang !== '__all__' && (r.lang || '(none)') !== lang) return false;
+    const ts = state.assignments[r.name] || [];
+    if (topicFilter === '__untagged__') return ts.length === 0;
+    if (topicFilter !== '__all__' && topicFilter !== '__untagged__') return ts.indexOf(topicFilter) !== -1;
+    return true;
+  });
+  list.sort((a,b) => {
+    if (sort === 'topics') {
+      const da = (state.assignments[a.name]||[]).length;
+      const db = (state.assignments[b.name]||[]).length;
+      if (da !== db) return da - db;
+    } else if (sort === 'lang') {
+      const c = (a.lang||'').localeCompare(b.lang||'');
+      if (c !== 0) return c;
+    }
+    return a.name.toLowerCase().localeCompare(b.name.toLowerCase());
+  });
+  return list;
+}
+
+function render() {
+  normalizeTopics();
+  const counts = topicCounts();
+  const total = repoNames.length;
+  const untagged = repoNames.filter(n => (state.assignments[n] || []).length === 0).length;
+  document.getElementById('stats').textContent = total + ' repos · ' + state.topics.length + ' topics · ' + untagged + ' untagged';
+  document.getElementById('topicCount').textContent = '(' + state.topics.length + ')';
+
+  // lang filter
+  const langSel = document.getElementById('filterLang');
+  const prevLang = langSel.value || '__all__';
+  const langs = [...new Set(EMBEDDED.repos.map(r => r.lang || '(none)'))].sort();
+  langSel.innerHTML = '<option value="__all__">All languages</option>' + langs.map(l => '<option value="' + esc(l) + '">' + esc(l) + '</option>').join('');
+  if ([...langSel.options].some(o => o.value === prevLang)) langSel.value = prevLang;
+
+  document.getElementById('topicDatalist').innerHTML = state.topics.map(t => '<option value="' + esc(t) + '">').join('');
+
+  renderTopicList(counts, total, untagged);
+  renderRepos();
+  renderDetail();
+}
+
+function renderTopicList(counts, total, untagged) {
+  const q = document.getElementById('topicSearch').value.toLowerCase().trim();
+  const items = [];
+  items.push(topicItem('__all__', 'All repos', total, selectedTopicFilter === '__all__'));
+  items.push(topicItem('__untagged__', 'Untagged', untagged, selectedTopicFilter === '__untagged__'));
+  for (const t of state.topics) {
+    if (q && t.toLowerCase().indexOf(q) === -1) continue;
+    items.push(topicItem(t, t, counts[t] || 0, selectedTopicFilter === t));
+  }
+  document.getElementById('topicList').innerHTML = items.join('');
+}
+
+function topicItem(value, label, count, active) {
+  const cls = 'topic-item' + (active ? ' active' : '');
+  const dropAttr = (value !== '__all__' && value !== '__untagged__') ? ' data-drop-topic="' + esc(value) + '"' : '';
+  return '<li class="' + cls + '" data-topic="' + esc(value) + '"' + dropAttr + ' title="Click to filter. Drag a repo here to assign.">' +
+    '<span class="topic-name">' + esc(label) + '</span>' +
+    '<span class="topic-count">' + count + '</span></li>';
+}
+
+
+function renderGraph(list) {
+  const note = document.getElementById('graphNote');
+  const svg = document.getElementById('graphSvg');
+  const MAX_REPOS = 70;
+  let repos = list;
+  let capped = false;
+  if (repos.length > MAX_REPOS) {
+    repos = repos.slice(0, MAX_REPOS);
+    capped = true;
+  }
+
+  // topics in scope
+  let topicNames;
+  if (selectedTopicFilter !== '__all__' && selectedTopicFilter !== '__untagged__') {
+    const set = new Set([selectedTopicFilter]);
+    for (const r of repos) for (const t of (state.assignments[r.name] || [])) set.add(t);
+    topicNames = [...set].sort();
+  } else {
+    const set = new Set();
+    for (const r of repos) for (const t of (state.assignments[r.name] || [])) set.add(t);
+    // if untagged filter, there may be no topics; show a message
+    topicNames = [...set].sort();
+  }
+
+  if (selectedTopicFilter === '__untagged__') {
+    // show untagged repos with a synthetic "(no topics)" node
+    topicNames = [];
+  }
+
+  const topicX = 150;
+  const repoXBase = 520;
+  const rowH = 28;
+  const topPad = 30;
+  const leftPad = 10;
+  const width = Math.max(900, repoXBase + 320);
+  const height = Math.max(140, topPad + Math.max(topicNames.length, repos.length, 1) * rowH + 30);
+
+  note.textContent = (capped ? 'Showing first ' + MAX_REPOS + ' of ' + list.length + ' repos (filter to narrow). ' : '') +
+    topicNames.length + ' topic(s), ' + repos.length + ' repo(s).' +
+    (selectedTopicFilter === '__untagged__' ? ' Untagged repos have no topic edges.' : '');
+
+  // positions
+  const topicPos = {};
+  topicNames.forEach((t, i) => { topicPos[t] = { x: topicX, y: topPad + i * rowH, i }; });
+  const repoPos = {};
+  repos.forEach((r, i) => { repoPos[r.name] = { x: repoXBase, y: topPad + i * rowH, i }; });
+
+  function escSvg(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+  let out = '';
+  out += '<rect x="0" y="0" width="' + width + '" height="' + height + '" fill="#141b27"/>';
+  out += '<text x="' + topicX + '" y="16" font-size="11" fill="#8ea0b8" text-anchor="middle" font-weight="600">TOPICS</text>';
+  out += '<text x="' + (repoXBase + 110) + '" y="16" font-size="11" fill="#8ea0b8" text-anchor="middle" font-weight="600">REPOSITORIES</text>';
+
+  // edges
+  for (const r of repos) {
+    const rp = repoPos[r.name];
+    const ts = state.assignments[r.name] || [];
+    for (const t of ts) {
+      const tp = topicPos[t];
+      if (!tp) continue;
+      const isSel = (selectedRepo === r.name) || (selectedTopicFilter === t);
+      const color = isSel ? '#7ea0ff' : '#3a465a';
+      const sw = isSel ? 2 : 1;
+      out += '<line x1="' + (tp.x + 110) + '" y1="' + tp.y + '" x2="' + (rp.x - 10) + '" y2="' + rp.y + '" stroke="' + color + '" stroke-width="' + sw + '" opacity="' + (isSel ? '0.95' : '0.55') + '"/>';
+    }
+  }
+
+  // topic nodes
+  for (const t of topicNames) {
+    const p = topicPos[t];
+    const active = selectedTopicFilter === t;
+    const fill = active ? '#2a3f6f' : '#1d2840';
+    const stroke = active ? '#7ea0ff' : '#4a6296';
+    out += '<g class="graph-topic" data-graph-topic="' + escSvg(t) + '" style="cursor:pointer;">';
+    out += '<rect x="' + (p.x - 110) + '" y="' + (p.y - 11) + '" rx="6" ry="6" width="220" height="22" fill="' + fill + '" stroke="' + stroke + '"/>';
+    out += '<text x="' + p.x + '" y="' + (p.y + 4) + '" font-size="11" fill="#d3ddf5" text-anchor="middle">' + escSvg(t) + '</text>';
+    out += '</g>';
+  }
+
+  // repo nodes
+  for (const r of repos) {
+    const p = repoPos[r.name];
+    const sel = selectedRepo === r.name;
+    const fill = sel ? '#1f3a2f' : '#1a2230';
+    const stroke = sel ? '#4fb07f' : '#3a465a';
+    const label = r.name.length > 32 ? r.name.slice(0, 31) + '…' : r.name;
+    out += '<g class="graph-repo" data-graph-repo="' + escSvg(r.name) + '" style="cursor:grab;">';
+    out += '<rect x="' + (p.x - 10) + '" y="' + (p.y - 11) + '" rx="6" ry="6" width="240" height="22" fill="' + fill + '" stroke="' + stroke + '"/>';
+    out += '<text x="' + (p.x + 110) + '" y="' + (p.y + 4) + '" font-size="11" fill="#d7e2f2" text-anchor="middle">' + escSvg(label) + '</text>';
+    out += '</g>';
+  }
+
+  svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+  svg.setAttribute('height', String(height));
+  svg.innerHTML = out;
+  bindGraphEvents(svg);
+}
+
+function bindGraphEvents(svg) {
+  // click topic node -> filter
+  svg.querySelectorAll('[data-graph-topic]').forEach(el => {
+    el.addEventListener('click', () => {
+      const t = el.getAttribute('data-graph-topic');
+      selectedTopicFilter = (selectedTopicFilter === t) ? '__all__' : t;
+      render();
+    });
+  });
+
+  // click repo node -> select (and show detail)
+  svg.querySelectorAll('[data-graph-repo]').forEach(el => {
+    el.addEventListener('click', (e) => {
+      if (e.defaultPrevented) return;
+      const name = el.getAttribute('data-graph-repo');
+      selectedRepo = name;
+      detailTopicQuery = '';
+      render();
+    });
+  });
+
+  // simple drag repo node onto topic node
+  let dragName = null;
+  let ghost = null;
+  svg.querySelectorAll('[data-graph-repo]').forEach(el => {
+    el.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      dragName = el.getAttribute('data-graph-repo');
+      el.setPointerCapture(e.pointerId);
+      ghost = document.createElement('div');
+      ghost.style.cssText = 'position:fixed;pointer-events:none;z-index:9999;padding:4px 8px;background:#1f2937;color:#fff;font-size:12px;border-radius:6px;opacity:.9;';
+      ghost.textContent = dragName;
+      document.body.appendChild(ghost);
+      moveGhost(e);
+      e.preventDefault(); // prevent text selection / click
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (!dragName) return;
+      moveGhost(e);
+      // highlight topic under pointer
+      svg.querySelectorAll('[data-graph-topic] rect').forEach(r => { r.style.strokeWidth = ''; r.style.stroke = ''; });
+      const target = topicAtPoint(e.clientX, e.clientY);
+      if (target) {
+        const rect = target.querySelector('rect');
+        if (rect) { rect.style.stroke = '#4fd08a'; rect.style.strokeWidth = '2'; }
+      }
+    });
+    el.addEventListener('pointerup', (e) => {
+      if (!dragName) return;
+      const target = topicAtPoint(e.clientX, e.clientY);
+      const name = dragName;
+      cleanupDrag(svg);
+      if (target) {
+        const topic = target.getAttribute('data-graph-topic');
+        // if multiple selected and dragged repo is in selection, assign all
+        const names = (selectedRepos.has(name) && selectedRepos.size > 1) ? [...selectedRepos] : [name];
+        for (const n of names) addTopicToRepo(n, topic);
+      } else {
+        // treat as click/select if no drop target
+        selectedRepo = name;
+        detailTopicQuery = '';
+        render();
+      }
+    });
+  });
+
+  function moveGhost(e) { if (ghost) { ghost.style.left = (e.clientX + 12) + 'px'; ghost.style.top = (e.clientY + 12) + 'px'; } }
+  function cleanupDrag(svg) {
+    dragName = null;
+    if (ghost) { ghost.remove(); ghost = null; }
+    svg.querySelectorAll('[data-graph-topic] rect').forEach(r => { r.style.strokeWidth = ''; r.style.stroke = ''; });
+  }
+  function topicAtPoint(x, y) {
+    const els = document.elementsFromPoint(x, y);
+    for (const el of els) {
+      const g = el.closest && el.closest('[data-graph-topic]');
+      if (g && svg.contains(g)) return g;
+    }
+    return null;
+  }
+}
+function renderRepos() {
+  const list = getFilteredRepos();
+  document.getElementById('repoCount').textContent = '(' + list.length + ' shown)';
+  document.getElementById('repoStatus').textContent = list.length + ' shown';
+  if (viewMode === 'graph') {
+    renderGraph(list);
+    // keep bulk bar state in sync
+    const bulk = document.getElementById('bulkBar');
+    const n = selectedRepos.size;
+    document.getElementById('bulkCount').textContent = n + ' selected';
+    bulk.classList.toggle('show', n > 0);
+    return;
+  }
+
+  const html = list.map(r => {
+    const ts = state.assignments[r.name] || [];
+    const checked = selectedRepos.has(r.name) ? 'checked' : '';
+    const sel = selectedRepo === r.name ? ' selected' : '';
+    const chips = ts.slice(0, 6).map(t => '<span class="chip">' + esc(t) + '<button data-action="remove-topic" data-repo="' + esc(r.name) + '" data-topic="' + esc(t) + '" title="Remove">&times;</button></span>').join('') +
+      (ts.length > 6 ? '<span class="chip more">+' + (ts.length - 6) + '</span>' : '');
+    return '<div class="repo-card' + sel + '" draggable="true" data-repo-card="' + esc(r.name) + '">' +
+      '<div class="repo-top">' +
+        '<input type="checkbox" data-action="select" data-repo="' + esc(r.name) + '" ' + checked + ' style="margin-top:2px">' +
+        '<div style="flex:1; min-width:0;">' +
+          '<div class="repo-name"><a href="' + esc(r.url) + '" target="_blank" rel="noreferrer" data-action="open-link">' + esc(r.name) + '</a></div>' +
+          (r.description ? '<div class="repo-desc">' + esc(r.description) + '</div>' : '') +
+          '<div class="repo-meta">' +
+            (r.lang ? '<span class="badge lang">' + esc(r.lang) + '</span>' : '') +
+            (r.private ? '<span class="badge private">private</span>' : '<span class="badge">public</span>') +
+            (r.fork ? '<span class="badge">fork</span>' : '') +
+            '<span class="muted" style="font-size:11px;">' + ts.length + ' topic' + (ts.length === 1 ? '' : 's') + '</span>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="chips">' + (chips || '<span class="muted" style="font-size:11px;">no topics</span>') + '</div>' +
+    '</div>';
+  }).join('');
+  document.getElementById('repoList').innerHTML = html || '<div class="detail-empty">No repositories match.</div>';
+
+  const bulk = document.getElementById('bulkBar');
+  const n = selectedRepos.size;
+  document.getElementById('bulkCount').textContent = n + ' selected';
+  bulk.classList.toggle('show', n > 0);
+  document.getElementById('checkAll').checked = list.length > 0 && list.every(r => selectedRepos.has(r.name));
+}
+
+function renderDetail() {
+  const panel = document.getElementById('detailPanel');
+  if (!selectedRepo || !repoMeta[selectedRepo]) {
+    panel.className = 'detail-empty';
+    panel.innerHTML = 'Select a repository to view and edit its topics. You can also drag a repo card onto a topic in the left panel.';
+    return;
+  }
+  const r = repoMeta[selectedRepo];
+  const assigned = state.assignments[selectedRepo] || [];
+  const q = detailTopicQuery.toLowerCase().trim();
+  const assignedSet = new Set(assigned);
+
+  const assignedChips = assigned.length
+    ? assigned.map(t => '<span class="chip">' + esc(t) + '<button data-action="detail-remove" data-topic="' + esc(t) + '" title="Remove">&times;</button></span>').join('')
+    : '<span class="muted" style="font-size:12px;">No topics assigned.</span>';
+
+  const visibleTopics = state.topics.filter(t => !q || t.toLowerCase().indexOf(q) !== -1);
+  const toggles = visibleTopics.map(t => {
+    const on = assignedSet.has(t);
+    return '<button class="toggle-pill' + (on ? ' on' : '') + '" data-action="detail-toggle" data-topic="' + esc(t) + '">' + esc(t) + '</button>';
+  }).join('');
+
+  panel.className = 'detail';
+  panel.innerHTML =
+    '<h2><a href="' + esc(r.url) + '" target="_blank" rel="noreferrer">' + esc(r.name) + '</a></h2>' +
+    (r.description ? '<div class="desc">' + esc(r.description) + '</div>' : '<div class="desc muted">No description.</div>') +
+    '<div class="meta">' +
+      (r.lang ? '<span class="badge lang">' + esc(r.lang) + '</span>' : '') +
+      (r.private ? '<span class="badge private">private</span>' : '<span class="badge">public</span>') +
+      (r.fork ? '<span class="badge">fork</span>' : '') +
+    '</div>' +
+    '<div class="section-label">Assigned topics (' + assigned.length + ')</div>' +
+    '<div class="assigned-chips">' + assignedChips + '</div>' +
+    '<div class="section-label">Toggle topics</div>' +
+    '<div class="toolbar-row mb8"><input type="text" id="detailTopicSearch" placeholder="Search topics to add/remove..." value="' + esc(detailTopicQuery) + '"></div>' +
+    '<div class="topic-toggle-list">' + toggles + '</div>' +
+    '<div class="hint">Click a pill to add/remove. Drag this repo from the middle list onto any topic on the left to assign.</div>';
+
+  const inp = document.getElementById('detailTopicSearch');
+  if (inp) {
+    inp.addEventListener('input', (e) => { detailTopicQuery = e.target.value; renderDetail(); });
+  }
+}
+
+function addTopicToRepo(repo, topic) {
+  topic = (topic || '').trim().toLowerCase().replace(/\s+/g, '-');
+  if (!topic) return;
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(topic)) { alert('Topic must be lowercase letters/numbers/hyphens'); return; }
+  if (!state.assignments[repo]) state.assignments[repo] = [];
+  if (state.assignments[repo].indexOf(topic) === -1) state.assignments[repo].push(topic);
+  if (state.topics.indexOf(topic) === -1) state.topics.push(topic);
+  saveState();
+}
+function removeTopicFromRepo(repo, topic) {
+  if (!state.assignments[repo]) return;
+  state.assignments[repo] = state.assignments[repo].filter(t => t !== topic);
+  saveState();
+}
+function toggleTopicOnRepo(repo, topic) {
+  if (!state.assignments[repo]) state.assignments[repo] = [];
+  if (state.assignments[repo].indexOf(topic) !== -1) state.assignments[repo] = state.assignments[repo].filter(t => t !== topic);
+  else state.assignments[repo].push(topic);
+  saveState();
+}
+
+// Topic sidebar
+document.getElementById('topicList').addEventListener('click', (e) => {
+  const li = e.target.closest('[data-topic]');
+  if (!li) return;
+  selectedTopicFilter = li.getAttribute('data-topic');
+  render();
+});
+
+// Drag and drop
+let dragRepos = [];
+document.getElementById('repoList').addEventListener('dragstart', (e) => {
+  const card = e.target.closest('[data-repo-card]');
+  if (!card) return;
+  const name = card.getAttribute('data-repo-card');
+  dragRepos = selectedRepos.has(name) && selectedRepos.size > 1 ? [...selectedRepos] : [name];
+  e.dataTransfer.setData('text/plain', dragRepos.join(','));
+  e.dataTransfer.effectAllowed = 'copy';
+  card.classList.add('dragging');
+});
+document.getElementById('repoList').addEventListener('dragend', (e) => {
+  const card = e.target.closest('[data-repo-card]');
+  if (card) card.classList.remove('dragging');
+  dragRepos = [];
+  document.querySelectorAll('.drop-target').forEach(el => el.classList.remove('drop-target'));
+});
+
+document.getElementById('topicList').addEventListener('dragover', (e) => {
+  const li = e.target.closest('[data-drop-topic]');
+  if (!li) return;
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'copy';
+  li.classList.add('drop-target');
+});
+document.getElementById('topicList').addEventListener('dragleave', (e) => {
+  const li = e.target.closest('[data-drop-topic]');
+  if (li) li.classList.remove('drop-target');
+});
+document.getElementById('topicList').addEventListener('drop', (e) => {
+  const li = e.target.closest('[data-drop-topic]');
+  if (!li) return;
+  e.preventDefault();
+  li.classList.remove('drop-target');
+  const topic = li.getAttribute('data-drop-topic');
+  const names = dragRepos.length ? dragRepos : (e.dataTransfer.getData('text/plain') || '').split(',').filter(Boolean);
+  for (const name of names) addTopicToRepo(name, topic);
+});
+
+// Repo list interactions
+document.getElementById('repoList').addEventListener('click', (e) => {
+  if (e.target.closest('[data-action="open-link"]')) return;
+  const rem = e.target.closest('[data-action="remove-topic"]');
+  if (rem) { removeTopicFromRepo(rem.getAttribute('data-repo'), rem.getAttribute('data-topic')); return; }
+  const sel = e.target.closest('[data-action="select"]');
+  if (sel) {
+    const name = sel.getAttribute('data-repo');
+    if (sel.checked) selectedRepos.add(name); else selectedRepos.delete(name);
+    renderRepos();
+    return;
+  }
+  const card = e.target.closest('[data-repo-card]');
+  if (card) {
+    selectedRepo = card.getAttribute('data-repo-card');
+    detailTopicQuery = '';
+    render();
+  }
+});
+
+// Detail panel interactions
+document.getElementById('detailPanel').addEventListener('click', (e) => {
+  const rem = e.target.closest('[data-action="detail-remove"]');
+  if (rem && selectedRepo) { removeTopicFromRepo(selectedRepo, rem.getAttribute('data-topic')); return; }
+  const tog = e.target.closest('[data-action="detail-toggle"]');
+  if (tog && selectedRepo) { toggleTopicOnRepo(selectedRepo, tog.getAttribute('data-topic')); return; }
+});
+
+// Filters
+['repoSearch','filterVisibility','filterLang','sortBy'].forEach(id => {
+  document.getElementById(id).addEventListener('input', renderRepos);
+  document.getElementById(id).addEventListener('change', renderRepos);
+});
+
+function setViewMode(mode) {
+  viewMode = mode;
+  document.getElementById('btnViewList').classList.toggle('active', mode === 'list');
+  document.getElementById('btnViewGraph').classList.toggle('active', mode === 'graph');
+  document.getElementById('listControls').style.display = mode === 'list' ? '' : 'none';
+  document.getElementById('graphView').style.display = mode === 'graph' ? '' : 'none';
+  renderRepos();
+}
+document.getElementById('btnViewList').addEventListener('click', () => setViewMode('list'));
+document.getElementById('btnViewGraph').addEventListener('click', () => setViewMode('graph'));
+document.getElementById('topicSearch').addEventListener('input', () => renderTopicList(topicCounts(), repoNames.length, repoNames.filter(n => (state.assignments[n] || []).length === 0).length));
+
+document.getElementById('checkAll').addEventListener('change', (e) => {
+  const list = getFilteredRepos();
+  if (e.target.checked) list.forEach(r => selectedRepos.add(r.name));
+  else list.forEach(r => selectedRepos.delete(r.name));
+  renderRepos();
+});
+
+// Add topic
+document.getElementById('btnAddTopic').addEventListener('click', () => {
+  const inp = document.getElementById('newTopicName');
+  const t = inp.value.trim().toLowerCase().replace(/\s+/g, '-');
+  if (!t) return;
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(t)) { alert('Topic must be lowercase letters/numbers/hyphens'); return; }
+  if (state.topics.indexOf(t) === -1) state.topics.push(t);
+  inp.value = '';
+  saveState();
+});
+document.getElementById('newTopicName').addEventListener('keydown', (e) => { if (e.key === 'Enter') document.getElementById('btnAddTopic').click(); });
+
+// Bulk
+document.getElementById('btnBulkAdd').addEventListener('click', () => {
+  const t = document.getElementById('bulkTopic').value;
+  for (const name of selectedRepos) addTopicToRepo(name, t);
+});
+document.getElementById('btnBulkRemove').addEventListener('click', () => {
+  const t = document.getElementById('bulkTopic').value.trim().toLowerCase();
+  if (!t) return;
+  for (const name of selectedRepos) removeTopicFromRepo(name, t);
+});
+document.getElementById('btnBulkClear').addEventListener('click', () => { selectedRepos.clear(); renderRepos(); });
+
+// Export / Import
+function download(filename, content, type) {
+  const blob = new Blob([content], {type: type || 'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+document.getElementById('btnExport').addEventListener('click', () => {
+  normalizeTopics();
+  const out = { version: 1, owner: state.owner || 'hpcsc', topics: state.topics, assignments: state.assignments };
+  download('topics.json', JSON.stringify(out, null, 2) + '\n', 'application/json');
+});
+document.getElementById('btnImport').addEventListener('click', () => document.getElementById('fileInput').click());
+document.getElementById('fileInput').addEventListener('change', (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (data.assignments && typeof data.assignments === 'object') {
+        state.assignments = data.assignments;
+        state.topics = data.topics || state.topics || [];
+        state.owner = data.owner || state.owner || 'hpcsc';
+        for (const r of EMBEDDED.repos) if (!state.assignments[r.name]) state.assignments[r.name] = [];
+        selectedRepos.clear();
+        saveState();
+        alert('Imported.');
+      } else {
+        alert('Invalid file: expected {assignments: {...}}');
+      }
+    } catch (err) { alert('Could not parse JSON: ' + err.message); }
+  };
+  reader.readAsText(f);
+  e.target.value = '';
+});
+
+document.getElementById('btnReload').addEventListener('click', async () => {
+  const data = await tryLoadFromRepoFile();
+  if (!data) { alert('Could not load ./topics.json (works when served over HTTP, e.g. GitHub Pages or a local server). Use Import JSON for local files.'); return; }
+  state.assignments = data.assignments;
+  state.topics = data.topics || state.topics || [];
+  state.owner = data.owner || state.owner || 'hpcsc';
+  for (const r of EMBEDDED.repos) if (!state.assignments[r.name]) state.assignments[r.name] = [];
+  selectedRepos.clear();
+  saveState();
+  alert('Reloaded topics.json.');
+});
+
+(async function boot() {
+  const hasLocal = !!localStorage.getItem(STORAGE_KEY);
+  const isHttp = location.protocol === 'http:' || location.protocol === 'https:';
+  if (isHttp && !hasLocal) {
+    const data = await tryLoadFromRepoFile();
+    if (data) {
+      state.assignments = data.assignments;
+      state.topics = data.topics || state.topics || [];
+      state.owner = data.owner || state.owner || 'hpcsc';
+      for (const r of EMBEDDED.repos) if (!state.assignments[r.name]) state.assignments[r.name] = [];
+      normalizeTopics();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+  }
+  render();
+})();
+</script>
+</body>
+</html>

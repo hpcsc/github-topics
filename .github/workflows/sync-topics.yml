@@ -1,0 +1,38 @@
+name: Sync topics
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - topics.json
+      - scripts/sync.sh
+      - scripts/sync_plan.py
+      - .github/workflows/sync-topics.yml
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Apply changes (false = dry-run)"
+        required: false
+        default: "true"
+        type: choice
+        options: ["true", "false"]
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sync topics to GitHub
+        env:
+          GH_TOKEN: ${{ secrets.TOPICS_SYNC_TOKEN }}
+          APPLY: ${{ github.event_name == 'workflow_dispatch' && inputs.apply || 'true' }}
+        run: |
+          if [ "$APPLY" = "true" ]; then
+            ./scripts/sync.sh --apply
+          else
+            ./scripts/sync.sh
+          fi
