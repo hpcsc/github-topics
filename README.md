@@ -10,7 +10,7 @@ Personal tool for managing GitHub repository topics.
 
 1. Create a fine-grained personal access token with **Administration** (read/write) permission for the repositories you want to manage (or a classic PAT with `repo` scope).
 2. Add it as a repository secret named `TOPICS_SYNC_TOKEN`.
-3. Enable GitHub Pages for this repo (Settings → Pages → Deploy from branch `main`, folder `/ (root)`).
+3. In Settings → Pages, set **Source** to **GitHub Actions** (the `Deploy Pages` workflow publishes `index.html` and `topics.json`).
 
 ## Workflow
 
