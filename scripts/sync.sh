@@ -52,13 +52,15 @@ if [[ "$APPLY" != "1" ]]; then
 fi
 
 # Apply changes (gh calls happen here in shell).
+failed=0
 while IFS=$'\t' read -r repo topics; do
   [ -n "$repo" ] || continue
   if [[ -z "$topics" ]]; then
-    if gh api -X PUT "repos/$OWNER/$repo/topics" -H "Accept: application/vnd.github+json" --input - <<< '{"names":[]}' >/dev/null 2>&1; then
+    if output=$(gh api -X PUT "repos/$OWNER/$repo/topics" -H "Accept: application/vnd.github+json" --input - <<< '{"names":[]}' 2>&1); then
       echo "$repo: applied"
     else
-      echo "$repo: FAILED" >&2
+      echo "$repo: FAILED: $output" >&2
+      failed=1
     fi
   else
     cmd=(gh api -X PUT "repos/$OWNER/$repo/topics" -H "Accept: application/vnd.github+json")
@@ -66,10 +68,15 @@ while IFS=$'\t' read -r repo topics; do
     for t in "${arr[@]}"; do
       cmd+=(-f "names[]=$t")
     done
-    if "${cmd[@]}" >/dev/null 2>&1; then
+    if output=$("${cmd[@]}" 2>&1); then
       echo "$repo: applied"
     else
-      echo "$repo: FAILED" >&2
+      echo "$repo: FAILED: $output" >&2
+      failed=1
     fi
   fi
 done < <(python3 "$PLAN_PY" apply-list --plan "$TMP_PLAN")
+
+if [[ "$failed" -ne 0 ]]; then
+  exit 1
+fi
